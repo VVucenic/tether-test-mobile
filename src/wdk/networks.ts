@@ -3,7 +3,6 @@ import type { BtcWalletConfig } from '@tetherto/wdk-wallet-btc';
 import type { Evm7702GaslessWalletConfig } from '@tetherto/wdk-wallet-evm-7702-gasless';
 import { AppAsset, type AppAssetConfig } from './AppAsset';
 import type { AssetIconSource } from '@/theme/assetIcons';
-import { WALLETCONNECT_MODULE, walletConnectModuleConfig } from './walletconnect/moduleConfig';
 
 /**
  * ══════════════════════════════════════════════════════════════════════
@@ -455,9 +454,6 @@ export const wdkConfigs: WdkConfigs<BtcWalletConfig | Evm7702GaslessWalletConfig
       },
     ]),
   ),
-  // Worklet modules (see wdk.config.js). Left out entirely when unconfigured,
-  // so the module is simply never constructed.
-  ...(walletConnectModuleConfig ? { modules: { [WALLETCONNECT_MODULE]: walletConnectModuleConfig } } : {}),
 } as WdkConfigs<BtcWalletConfig | Evm7702GaslessWalletConfig>;
 
 export default wdkConfigs;

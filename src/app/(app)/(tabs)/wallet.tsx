@@ -5,10 +5,7 @@ import {
   ChevronDown,
   ScanLine,
   ArrowUpRight,
-  Link2,
   ArrowDownLeft,
-  ArrowLeftRight,
-  CreditCard,
   RefreshCw,
 } from 'lucide-react-native';
 import { Screen, Text, LoadingState, ErrorState, AssetIcon } from '@/components';
@@ -23,18 +20,12 @@ import { usePendingRefresh, POLL_DELAYS_MS } from '@/state/pendingRefresh';
 /**
  * Home (Wallet) — matches the prototype's `home` screen exactly: account
  * selector + scan button header, total balance, a 4-button action row
- * (Send/Receive real; Swap/Buy are "coming soon" placeholders, same as the
- * prototype), a Tokens list, and a bottom Wallet/Activity tab bar.
+ * (Send/Receive real), a Tokens list, and a bottom Wallet tab bar.
  *
  * Balances come from useWdkBalances(), which already generically iterates
  * whatever's in the asset registry (src/wdk/assets.ts) — this screen needed
  * NO changes to work with 3 networks instead of 1, which is the whole point
  * of that hook being asset-list-driven rather than hardcoded per-chain.
- *
- * KNOWN GAP, stated plainly: there's no fiat price feed integrated yet, so
- * "Total balance" and each row's fiat sub-amount show '—' instead of a real
- * dollar figure. The prototype's "$2,847.32" is illustrative mockup data,
- * not something this screen can compute honestly yet.
  */
 export default function WalletHome() {
   const theme = useTheme();
@@ -92,8 +83,8 @@ export default function WalletHome() {
       >
         {/* Header: account selector + scan */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Pressable
-            onPress={() => router.push('/accounts')}
+          {/* For now limit user to only one account */}
+          <View
             style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
           >
             <View
@@ -106,32 +97,13 @@ export default function WalletHome() {
                 justifyContent: 'center',
               }}
             >
-              {/* Was hardcoded to always show "1" — now reflects whichever
-                  account is actually active (see src/state/accounts.ts). */}
               <Text variant="label" color="white" style={{ fontWeight: '700', fontSize: moderateScale(13) }}>
                 {activeIndex + 1}
               </Text>
             </View>
             <Text variant="body">{account.data?.name ?? 'Account 1'}</Text>
-            <ChevronDown size={moderateScale(16)} color={theme.colors.textSecondary} />
-          </Pressable>
-
+          </View>
           <View style={{ flexDirection: 'row' }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="WalletConnect"
-              onPress={() => router.push('/walletconnect')}
-              style={{
-                width: moderateScale(36),
-                height: moderateScale(36),
-                borderRadius: moderateScale(18),
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Link2 size={moderateScale(20)} color={theme.colors.textPrimary} />
-            </Pressable>
-
             {/* Visibly disabled — explicit product feedback: not-yet-built
                 actions should read as clearly inactive, not indistinguishable
                 from live controls. */}
@@ -160,16 +132,14 @@ export default function WalletHome() {
           <Text variant="balance" style={{ marginTop: 6 }}>{total}</Text>
         </View>
 
-        {/* Action row: Send / Receive / Swap / Buy */}
+        {/* Action row: Send / Receive */}
         <View style={{ flexDirection: 'row', gap: 10, marginVertical: moderateScale(8) }}>
           <ActionButton icon={<ArrowUpRight size={moderateScale(20)} color={theme.colors.textPrimary} />} label="Send" onPress={() => router.push('/send')} />
           <ActionButton icon={<ArrowDownLeft size={moderateScale(20)} color={theme.colors.textPrimary} />} label="Receive" onPress={() => router.push('/receive')} />
-          <ActionButton icon={<ArrowLeftRight size={moderateScale(20)} color={theme.colors.textSecondary} />} label="Swap" onPress={() => comingSoon('Swap')} disabled />
-          <ActionButton icon={<CreditCard size={moderateScale(20)} color={theme.colors.textSecondary} />} label="Buy" onPress={() => comingSoon('Buy')} disabled />
         </View>
 
         {/* Tokens */}
-        <Text variant="label" style={{ marginBottom: 4, fontWeight:'bold', marginTop:10 }}>Tokens</Text>
+        <Text variant="label" style={{ marginBottom: 4, fontWeight: 'bold', marginTop: 10 }}>Tokens</Text>
         <View>
           {balances.data.map((b, i) => (
             <TokenRow

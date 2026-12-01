@@ -63,6 +63,10 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@react-native-community/cli": "latest",
+    "@react-native/metro-config": "latest",
+    "react-devtools": "^4.27.0",
+   "react-devtools-core": "^4.27.0",
     "@expo/config-plugins": "~55.0.12",
     "dotenv": "^16.4.5",
     "@tetherto/wdk-worklet-bundler": "^1.0.0-beta.9",
