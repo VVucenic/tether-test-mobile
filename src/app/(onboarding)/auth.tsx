@@ -5,8 +5,13 @@ import { Screen, ScreenHeader, Text, TextField, Button } from '@/components';
 import { useWalletActions } from '@/wdk/hooks/useWalletActions';
 import { setAppPassword } from '@/wdk/passwordVault';
 import { usePasswordSession } from '@/state/passwordSession';
+import { auth } from '@/state/firebase';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { FirebaseError } from 'firebase/app';
+import { createUserData } from '@/data';
 
 const MIN_PASSWORD_LENGTH = 8;
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 /**
  * Password step + wallet commit + app password vault setup.
@@ -21,11 +26,12 @@ const MIN_PASSWORD_LENGTH = 8;
  * the very next screen (cloud-backup) can encrypt the backup payload with it
  * without asking a second time. It is never written to disk in plaintext.
  */
-export default function Password() {
+export default function Auth() {
   const router = useRouter();
   const { mode = 'create', mnemonic = '' } = useLocalSearchParams<{ mode?: 'create' | 'import'; mnemonic?: string }>();
-  const { importWallet } = useWalletActions();
+  const { importWallet, getAllAccountAddresses } = useWalletActions();
   const setSessionPassword = usePasswordSession((s) => s.setPassword);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,6 +40,18 @@ export default function Password() {
 
   const onContinue = async () => {
     setError(null);
+    if (!email) {
+      setError('Please enter an email address');
+      return;
+    }
+    if (!password) {
+      setError('Please enter a password');
+      return;
+    }
+    if (!EMAIL_REGEX.test(email)) {
+      setError('Please enter a valid email address');
+      return;
+    }
     if (password.length < MIN_PASSWORD_LENGTH) {
       setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
       return;
@@ -43,14 +61,36 @@ export default function Password() {
       return;
     }
     setBusy(true);
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (e: any) {
+      if (e instanceof FirebaseError && e.code === 'auth/user-not-found') {
+        try {
+          await createUserWithEmailAndPassword(auth, email, password);
+        } catch (e: any) {
+          setError(e?.message ?? 'Could not create account');
+          setBusy(false);
+          return;
+        }
+      } else {
+        setError(e instanceof FirebaseError ? e.message : 'Could not sign in');
+        setBusy(false);
+        return;
+      }
+    }
     try {
       if (mode === 'create') {
         // Commit the previewed phrase now (persist + unlock via WDK).
         await importWallet(mnemonic);
       }
+
       // Establish the app password gate (both create and import flows).
       await setAppPassword(password);
       setSessionPassword(password);
+
+      const publicAddresses = await getAllAccountAddresses(0);
+      await createUserData({ publicAddresses });
       router.push('/(onboarding)/cloud-backup');
     } catch (e: any) {
       setError(e?.message ?? 'Could not create wallet');
@@ -62,10 +102,18 @@ export default function Password() {
   return (
     <Screen scroll>
       <ScreenHeader backStyle="plain" step={step} onBack={() => router.back()} />
-      <Text variant="h1">Create a password</Text>
+      <Text variant="h1">Create a account</Text>
       <Text variant="body" color="textSecondary">
-        This password secures your wallet on this device. You'll need it to unlock the app going forward.
+        This account secures your wallet on this device. You'll need password to unlock the app going forward.
       </Text>
+
+      <TextField
+        label="Email"
+        placeholder="Enter email"
+        textContentType="emailAddress"
+        value={email}
+        onChangeText={setEmail}
+      />
 
       <TextField
         label="Password"
@@ -95,7 +143,7 @@ export default function Password() {
           // BOTH fields had any text at all — meaning a too-short
           // password with an empty Confirm field showed no error
           // whatsoever, since the length check never got a chance to run.
-          disabled={!password}
+          disabled={!password && !email}
         />
       </View>
     </Screen>

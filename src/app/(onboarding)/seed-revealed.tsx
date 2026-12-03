@@ -35,7 +35,7 @@ export default function SeedRevealed() {
   };
 
   const onContinue = () => {
-    router.push({ pathname: '/(onboarding)/password', params: { mode: 'create', mnemonic } });
+    router.push({ pathname: '/(onboarding)/auth', params: { mode: 'create', mnemonic } });
   };
 
   return (

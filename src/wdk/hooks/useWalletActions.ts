@@ -1,5 +1,6 @@
-import { useWalletManager } from '@tetherto/wdk-react-native-core';
+import { useAddresses, useWalletManager } from '@tetherto/wdk-react-native-core';
 import { DEFAULT_WALLET_ID } from '../walletIdentity';
+import { NETWORKS } from '../networks';
 
 /**
  * Wallet lifecycle actions for onboarding / unlock screens. All keyed off
@@ -11,6 +12,7 @@ import { DEFAULT_WALLET_ID } from '../walletIdentity';
  */
 export function useWalletActions() {
   const wm = useWalletManager();
+  const { loadAddresses } = useAddresses();
 
   return {
     /**
@@ -81,7 +83,20 @@ export function useWalletActions() {
 
     /** Reveal the stored seed phrase (WDK prompts biometrics). */
     getMnemonic: (): Promise<string | null> => wm.getMnemonic(DEFAULT_WALLET_ID),
-
+    getAllAccountAddresses: async (accountIndex: number): Promise<any> => {
+      const addressResults = await loadAddresses(
+        [accountIndex],
+        NETWORKS.map(({ network }) => network),
+      );
+      const publicAddress: { network: string; address: string }[] = [];
+      for (const result of addressResults) {
+        if (!result.success) {
+          throw new Error(`Could not get ${result.network} address: ${result.reason.message}`);
+        }
+        publicAddress.push({ network: result.network, address: result.address });
+      }
+      return publicAddress;
+    },
     activeWalletId: wm.activeWalletId,
     status: wm.status,
   };

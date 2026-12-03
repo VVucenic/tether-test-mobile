@@ -9,3 +9,4 @@ export {
   useCreateWallet,
 } from './queries/walletQueries';
 export { queryClient } from './queries/client';
+export { createUserData } from './api/user';

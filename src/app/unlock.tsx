@@ -8,6 +8,9 @@ import { useResponsive } from '@/theme/responsive';
 import { useWalletActions } from '@/wdk/hooks/useWalletActions';
 import { verifyAppPassword } from '@/wdk/passwordVault';
 import { usePasswordSession } from '@/state/passwordSession';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/state/firebase';
+import { FirebaseError } from 'firebase/app';
 
 // Must match welcome.tsx's LOGO_ASPECT_RATIO — same logo asset, smaller size.
 const LOGO_ASPECT_RATIO = 2.79;
@@ -24,6 +27,7 @@ export default function Unlock() {
   const { wp, moderateScale } = useResponsive();
   const { unlock } = useWalletActions();
   const setSessionPassword = usePasswordSession((s) => s.setPassword);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,11 +37,21 @@ export default function Unlock() {
 
   const doUnlock = async () => {
     setError(null);
+    if(!email) {
+      setError('Enter your email');
+      return;
+    }
     if (!password) {
       setError('Enter your password');
       return;
     }
     setBusy(true);
+    try {
+      signInWithEmailAndPassword(auth, email, password);
+    } catch (e: any) {
+      setError('Failed to sign in. Please check your email and password.');
+      return;
+    }
     try {
       const valid = await verifyAppPassword(password);
       if (!valid) {
@@ -81,6 +95,15 @@ export default function Unlock() {
           Enter your password to unlock your wallet.
         </Text>
       </View>
+
+
+      <TextField
+        label="Email"
+        placeholder="Enter email"
+        textContentType="emailAddress"
+        value={email}
+        onChangeText={setEmail}
+      />
 
       <TextField
         label="Password"

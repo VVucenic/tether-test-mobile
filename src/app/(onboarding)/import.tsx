@@ -35,7 +35,7 @@ export default function Import() {
     try {
       const mnemonic = words.slice(0, wordCount).map((w) => w.trim()).join(' ');
       await importWallet(mnemonic);
-      router.push('/(onboarding)/password?mode=import');
+      router.push('/(onboarding)/auth?mode=import');
     } catch (e: any) {
       setError(e?.message ?? 'Could not import wallet. Check your recovery phrase and try again.');
     } finally {

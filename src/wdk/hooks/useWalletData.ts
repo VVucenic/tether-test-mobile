@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import BigNumber from 'bignumber.js';
 import { useBalancesForWallet, useAccount, useWalletManager } from '@tetherto/wdk-react-native-core';
 import { ASSETS, ASSET_MAP } from '../assets';
-import { DEFAULT_WALLET_ID } from '../walletIdentity';
 import { usePrices } from '../pricing';
 import { fetchAllTransfers } from '../indexer';
 import { useAccounts } from '@/state/accounts';
