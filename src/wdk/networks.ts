@@ -227,6 +227,15 @@ export const NETWORKS = [
         decimals: 6,
         color: '#009393',
       },
+      {
+        id: 'utl-ethereum',
+        isNative: false,
+        address: '0xc180cA5e7868fb7411b1404e68565AebF385F941',
+        symbol: 'UTL',
+        name: 'Utility Token (Sepolia testnet)',
+        decimals: 6,
+        color: '#93C01F',
+      },
     ],
   },
 

@@ -40,4 +40,6 @@ export const TOKEN_ICONS: Record<string, AssetIconSource> = {
   ETH: { source: require('@/../assets/images/chains/ethereum-eth-logo.png'), hasBackground: false },
   USDT: { source: require('@/../assets/images/tokens/tether-usdt-logo.png'), hasBackground: true },
   USDT0: { source: require('@/../assets/images/tokens/tether-usdt-logo.png'), hasBackground: true },
+  //JUST FOR TESTING PURPOSES, NOT A REAL TOKEN LOGO
+  UTL: { source: require('@/../assets/images/tokens/utility-utl-logo.png'), hasBackground: false },
 };
