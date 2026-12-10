@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
-import { View, Image } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Lock, LockIcon, LockKeyholeIcon } from 'lucide-react-native';
+import { Fingerprint, Lock, LockIcon, LockKeyholeIcon } from 'lucide-react-native';
 import { Screen, Text, Button, TextField } from '@/components';
 import { useTheme } from '@/theme';
 import { useResponsive } from '@/theme/responsive';
 import { useWalletActions } from '@/wdk/hooks/useWalletActions';
 import { verifyAppPassword } from '@/wdk/passwordVault';
 import { usePasswordSession } from '@/state/passwordSession';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { onAuthStateChanged, signInWithEmailAndPassword, User } from 'firebase/auth';
 import { auth } from '@/state/firebase';
-import { FirebaseError } from 'firebase/app';
+import * as LocalAuthentication from 'expo-local-authentication';
 
 // Must match welcome.tsx's LOGO_ASPECT_RATIO — same logo asset, smaller size.
 const LOGO_ASPECT_RATIO = 2.79;
@@ -35,9 +35,46 @@ export default function Unlock() {
   const logoWidth = Math.min(wp(40), LOGO_MAX_WIDTH);
   const logoHeight = logoWidth / LOGO_ASPECT_RATIO;
 
+  const [user, setUser] = useState<User | null | undefined>(undefined); // undefined = still checking
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, setUser); // returns the unsubscribe function
+  }, []);
+
+  const [hasAuthHardware, setHasAuthHardware] = useState<boolean>(false);
+
+  useEffect(() => {
+    // 1. Check if the device has biometric hardware
+    LocalAuthentication.hasHardwareAsync().then(async (e) => {
+      // 2. Check if the user has fingerprints or FaceID enrolled
+      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+      setHasAuthHardware(e && isEnrolled);
+      console.log("Hardware state", { hardware: e, isEnrolled });
+    });
+  }, []);
+
+  const doBioAuth = async () => {
+    try {
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: 'Authenticate with Face ID / Fingerprint',
+        fallbackLabel: 'Use Passcode',
+        disableDeviceFallback: false,
+      });
+
+      if (!result.success) return;
+
+      await unlock();
+      router.replace('/(app)/(tabs)/wallet');
+    } catch (e: any) {
+      setError(e?.message ?? 'Unlock failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const doUnlock = async () => {
     setError(null);
-    if(!email) {
+    if (!email) {
       setError('Enter your email');
       return;
     }
@@ -92,10 +129,18 @@ export default function Unlock() {
         >
           <LockKeyholeIcon size={moderateScale(34)} color={theme.colors.brand} />
         </View>
+
         <Text variant="h1" center>Welcome back</Text>
         <Text variant="body" color="textSecondary" center style={{ marginTop: 4 }}>
-          Enter your password to unlock your wallet.
+          Enter your username and password{user && hasAuthHardware ? " or validate biometrics" : ""} to unlock your wallet.
         </Text>
+
+        {user && hasAuthHardware ? (
+          <TouchableOpacity style={styles.loginBtn} onPress={doBioAuth}>
+            <Fingerprint color="white" size={24} />
+            <Text style={styles.loginText}>Authenticate with biometrics</Text>
+          </TouchableOpacity>) : null
+        }
       </View>
 
 
@@ -124,3 +169,8 @@ export default function Unlock() {
     </Screen>
   );
 }
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 30, justifyContent: 'center', backgroundColor: '#fff' },
+  loginBtn: { flexDirection: 'row', justifyContent: 'center', gap: 8, backgroundColor: '#007AFF', padding: 18, borderRadius: 12, alignItems: 'center', marginTop: 10 },
+  loginText: { color: 'white', fontWeight: 'bold', fontSize: 16 },
+});
