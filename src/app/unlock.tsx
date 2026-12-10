@@ -47,10 +47,12 @@ export default function Unlock() {
     }
     setBusy(true);
     try {
-      signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(auth, email, password);
     } catch (e: any) {
       setError('Failed to sign in. Please check your email and password.');
       return;
+    } finally {
+      setBusy(false);
     }
     try {
       const valid = await verifyAppPassword(password);

@@ -1,6 +1,13 @@
 import BigNumber from 'bignumber.js';
 import { ASSET_MAP } from './assets';
+import { WalletAccountEvm7702Gasless } from '@tetherto/wdk-wallet-evm-7702-gasless';
+import WalletManagerEvm, { WalletAccountEvm } from '@tetherto/wdk-wallet-evm';
 
+// First 4 bytes of keccak256 of claim function signature.
+const SELECTOR_CLAIM = "0xc63ff8dd";
+
+// Minimal ABI encoding, only for the calls this project makes.
+const word = (hex: string) => hex.replace(/^0x/, "").toLowerCase().padStart(64, "0");
 /**
  * Real bug fixed: a failed send with a missing/invalid Pimlico
  * bundler/paymaster API key was surfacing as the raw, unhelpful blob
@@ -45,6 +52,20 @@ export interface SendResult {
   fee: string | null;
   error: string | null;
 }
+
+export interface RedeemParams {
+  contract: string;
+  to: string;
+  couponKey: string
+  chainId: number
+}
+
+export interface RedeemResult {
+  hash: string | null;
+  fee: string | null;
+  error: string | null;
+}
+
 
 /**
  * Executes a real send. A plain async function, not a hook — see the
@@ -155,4 +176,44 @@ export async function quoteSendFee(
   } catch {
     return { fee: null, isSponsored: false };
   }
+}
+
+export async function redeemCoupon(account: any, params: RedeemParams): Promise<RedeemResult> {
+  const coupon = WalletAccountEvm.fromPrivateKey(params.couponKey);
+  const toSign = {
+    domain: {
+      name: "Coupons",
+      version: "1",
+      chainId: BigInt(params.chainId), //11155111n
+      verifyingContract: params.contract,
+    },
+    types: { Claim: [{ name: "claimer", type: "address" }] },
+    message: { claimer: params.to },
+  };
+
+  console.log("toSign", toSign);
+  const signature = await coupon.signTypedData(toSign);
+
+  console.log("signature", signature);
+
+  const hex = signature.slice(2);
+  // offset, byte length, then the data padded to a multiple of 32 bytes
+  const data = SELECTOR_CLAIM + word("20") + word((hex.length / 2).toString(16)) +
+    hex.padEnd(Math.ceil(hex.length / 64) * 64, "0");
+
+  // const { fee } = await account.quoteSendTransaction({ to: contract, value: 0n, data });
+  // console.log(`Claiming to ${claimer}, estimated fee ${fee} wei`);
+  // console.log("Done:", await send(account, contract, data));
+
+  const dataToSend = { to: params.contract, value: BigInt(0), data};
+
+  const result = await account.extension().sendTransaction(dataToSend);
+  if (!result) {
+    return { hash: null, fee: null, error: 'Transfer failed' };
+  }
+  return {
+    hash: result?.hash ?? null,
+    fee: result?.fee != null ? String(result.fee) : null,
+    error: null,
+  };
 }

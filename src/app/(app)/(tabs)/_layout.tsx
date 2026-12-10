@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Wallet, List } from 'lucide-react-native';
+import { Wallet, Ticket } from 'lucide-react-native';
 import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
@@ -19,8 +19,8 @@ export default function TabsLayout() {
         options={{ title: 'Wallet', tabBarIcon: ({ color, size }) => <Wallet color={color} size={size} /> }}
       />
       <Tabs.Screen
-        name="activity"
-        options={{ title: 'Activity', tabBarIcon: ({ color, size }) => <List color={color} size={size} /> }}
+        name="coupons"
+        options={{ title: 'Coupons', tabBarIcon: ({ color, size }) => <Ticket color={color} size={size} /> }}
       />
     </Tabs>
   );

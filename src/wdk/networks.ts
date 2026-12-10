@@ -108,6 +108,7 @@ export interface NetworkDefinition {
     provider: string | undefined;
     bundlerUrl: string | undefined;
     paymasterUrl: string | undefined;
+    sponsorshipPolicyId?: string;
   };
 
   // ── Display ──────────────────────────────────────────────────────────
@@ -196,6 +197,7 @@ export const NETWORKS = [
       provider: process.env.EXPO_PUBLIC_EVM_ETHEREUM_PROVIDER,
       bundlerUrl: process.env.EXPO_PUBLIC_EVM_ETHEREUM_BUNDLER_URL,
       paymasterUrl: process.env.EXPO_PUBLIC_EVM_ETHEREUM_PAYMASTER_URL,
+      sponsorshipPolicyId: process.env.EXPO_PUBLIC_EVM_ETHEREUM_SPONSOR_ID,
     },
     displayNameBase: 'Ethereum',
     networkLabel: process.env.EXPO_PUBLIC_EVM_ETHEREUM_NETWORK_LABEL,
@@ -216,6 +218,15 @@ export const NETWORKS = [
       // token type is exactly "usdt" | "xaut" | "btc" — there's no "eth",
       // so an ETH deposit would update the balance but never appear in
       // Activity, which reads as a broken app rather than an API limit.
+      {
+        id: 'ethereum',
+        isNative: true,
+        address: null,
+        symbol: 'ETH',
+        name: 'Ethereum',
+        decimals: 18,
+        color: '#009393',
+      },
       {
         id: 'usdt-ethereum',
         isNative: false,
@@ -248,6 +259,7 @@ export const NETWORKS = [
       provider: process.env.EXPO_PUBLIC_EVM_ARBITRUM_PROVIDER,
       bundlerUrl: process.env.EXPO_PUBLIC_EVM_ARBITRUM_BUNDLER_URL,
       paymasterUrl: process.env.EXPO_PUBLIC_EVM_ARBITRUM_PAYMASTER_URL,
+      sponsorshipPolicyId: process.env.EXPO_PUBLIC_EVM_ARBITRUM_SPONSOR_ID,
     },
     displayNameBase: 'Arbitrum',
     // No networkLabel — mainnet only, so there's no testnet/mainnet
@@ -285,6 +297,7 @@ export const NETWORKS = [
       provider: process.env.EXPO_PUBLIC_EVM_POLYGON_PROVIDER,
       bundlerUrl: process.env.EXPO_PUBLIC_EVM_POLYGON_BUNDLER_URL,
       paymasterUrl: process.env.EXPO_PUBLIC_EVM_POLYGON_PAYMASTER_URL,
+      sponsorshipPolicyId: process.env.EXPO_PUBLIC_EVM_POLYGON_SPONSOR_ID,
     },
     displayNameBase: 'Polygon',
     color: '#8247E5',
@@ -411,7 +424,7 @@ function buildEvmConfig(
   if (!evm.provider || !evm.bundlerUrl) {
     console.warn(
       `[wdk/networks] "${network}" is missing its provider and/or bundler URL — ` +
-        `balances and sends on this network will not work until they're set in .env.`,
+      `balances and sends on this network will not work until they're set in .env.`,
     );
   }
   return {
@@ -420,6 +433,7 @@ function buildEvmConfig(
     ...(evm.paymasterUrl ? { paymasterUrl: evm.paymasterUrl } : {}),
     delegationAddress: EVM_DELEGATION_ADDRESS,
     isSponsored: true,
+    ...(evm.sponsorshipPolicyId ? { sponsorshipPolicyId: evm.sponsorshipPolicyId } : {})
   };
 }
 

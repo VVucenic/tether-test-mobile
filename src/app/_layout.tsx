@@ -15,6 +15,9 @@ import 'react-native-get-random-values';
 import { CloudBackupProvider } from '@/wdk/cloud-backup/CloudBackupContext';
 import { Toast } from '@/components';
 import { AccountDiscovery } from '@/wdk/hooks/AccountDiscovery';
+import { Buffer } from 'buffer';
+
+global.Buffer = global.Buffer || Buffer;
 
 function useEdgeToEdge() {
   const theme = useTheme();
