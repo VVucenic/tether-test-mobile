@@ -16,7 +16,7 @@
       "credentialsSource": "local",
       "android": {
         "buildType": "app-bundle",
-        "gradleCommand": ":app:bundleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a"
+        "gradleCommand": ":app:bundleRelease -PreactNativeArchitectures=armeabi-v7a"
       }
     }
   },

@@ -46,12 +46,12 @@
     "splash": {
       "image": "./assets/images/splash-logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FF6501",
+      "backgroundColor": "#E6F4FE",
       "dark": {
-        "backgroundColor": "#FF6501"
+        "backgroundColor": "#E6F4FE"
       }
     },
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "plugins": [
       "expo-router",
       [
@@ -67,7 +67,7 @@
           "image": "./assets/images/splash-logo.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#FF6501"
+          "backgroundColor": "#E6F4FE"
         }
       ],
       [

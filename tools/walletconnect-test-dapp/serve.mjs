@@ -33,7 +33,7 @@ await build({
 const FILES = {
   '/': ['index.html', 'text/html'],
   '/dist/app.js': ['dist/app.js', 'text/javascript'],
-  '/wdk-logo.svg': ['wdk-logo.svg', 'image/svg+xml']
+  '/simpletask-logo.png': ['simpletask-logo.png', 'image/svg+xml']
 }
 
 createServer((req, res) => {

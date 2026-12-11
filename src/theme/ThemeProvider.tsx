@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useMemo, useState, useCallback } from 'react';
 import { lightPalette, darkPalette, type Palette } from './palettes';
 import { fonts, typography, spacing, radii, layout } from './tokens';
+import { useColorScheme } from 'react-native';
 
 /**
  * Theme system.
@@ -45,7 +46,8 @@ export function ThemeProvider({
   children: React.ReactNode;
   initialMode?: ThemeMode;
 }) {
-  const [mode, setMode] = useState<ThemeMode>(initialMode);
+  const colorScheme = useColorScheme();
+  const [mode, setMode] = useState<ThemeMode>(colorScheme === "dark" ? 'dark' : 'light');
   const toggleMode = useCallback(() => setMode((m) => (m === 'light' ? 'dark' : 'light')), []);
 
   const value = useMemo<ThemeContextValue>(

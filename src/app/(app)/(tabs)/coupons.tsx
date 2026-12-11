@@ -1,4 +1,4 @@
-import { AssetIcon, Screen, Text } from "@/components";
+import { AssetIcon, LoadingState, Screen, Text } from "@/components";
 import { UserCoupon } from "@/data/api/model/response/user-coupon";
 import { couponUsed, getUserCoupons } from "@/data/api/user";
 import { useAccounts } from "@/state/accounts";
@@ -76,13 +76,57 @@ export default function CouponsHome() {
             setSendError(null);
         }, [refetch]),
     );
-    if (isLoading) return <ActivityIndicator />;
-    if (error) return <Text> Error: {error.message} </Text>
-    if (!coupons) return <Text> NO COUPONS </Text>
 
     return (
         <Screen noPadding edges={['top']}>
-            <ScrollView
+
+            {/* Header: account selector + scan */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: theme.layout.screenPaddingH, marginTop: theme.layout.screenPaddingTop }}>
+                {/* For now limit user to only one account */}
+                <View
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+                >
+                    <View
+                        style={{
+                            width: moderateScale(32),
+                            height: moderateScale(32),
+                            borderRadius: moderateScale(16),
+                            backgroundColor: theme.colors.brand,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        }}
+                    >
+                        <Text variant="label" color="white" style={{ fontWeight: '700', fontSize: moderateScale(13) }}>
+                            {activeIndex + 1}
+                        </Text>
+                    </View>
+                    <Text variant="body">{account.data?.name ?? 'Account 1'}</Text>
+                </View>
+                <View style={{ flexDirection: 'row' }}>
+                    {/* Visibly disabled — explicit product feedback: not-yet-built
+                actions should read as clearly inactive, not indistinguishable
+                from live controls. */}
+                    <Pressable
+                        onPress={() => { }}
+                        style={{
+                            width: moderateScale(36),
+                            height: moderateScale(36),
+                            borderRadius: moderateScale(18),
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            opacity: 0.6, // increased from 0.4 — was reading as too faint/dull
+                        }}
+                    >
+                        <ScanLine size={moderateScale(20)} color={theme.colors.textSecondary} />
+                    </Pressable>
+                </View>
+            </View>
+            <View style={(isLoading || error || (!coupons || coupons.length <= 0)) ? { flex: 1, justifyContent: 'center', alignItems: 'center' } : {}}>
+                {isLoading && <LoadingState message="Loading coupons" />}
+                {error && <Text> Error: {error.message} </Text>}
+                {(!isLoading && (!coupons || coupons.length <= 0)) && <Text> NO COUPONS </Text>}
+            </View>
+            {(coupons && coupons.length > 0) && <ScrollView
                 contentContainerStyle={{
                     padding: theme.layout.screenPaddingH,
                     paddingTop: theme.layout.screenPaddingTop,
@@ -90,52 +134,11 @@ export default function CouponsHome() {
                 }}
                 showsVerticalScrollIndicator={false}
             >
-                {/* Header: account selector + scan */}
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                    {/* For now limit user to only one account */}
-                    <View
-                        style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
-                    >
-                        <View
-                            style={{
-                                width: moderateScale(32),
-                                height: moderateScale(32),
-                                borderRadius: moderateScale(16),
-                                backgroundColor: theme.colors.brand,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}
-                        >
-                            <Text variant="label" color="white" style={{ fontWeight: '700', fontSize: moderateScale(13) }}>
-                                {activeIndex + 1}
-                            </Text>
-                        </View>
-                        <Text variant="body">{account.data?.name ?? 'Account 1'}</Text>
-                    </View>
-                    <View style={{ flexDirection: 'row' }}>
-                        {/* Visibly disabled — explicit product feedback: not-yet-built
-                actions should read as clearly inactive, not indistinguishable
-                from live controls. */}
-                        <Pressable
-                            onPress={() => { }}
-                            style={{
-                                width: moderateScale(36),
-                                height: moderateScale(36),
-                                borderRadius: moderateScale(18),
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                opacity: 0.6, // increased from 0.4 — was reading as too faint/dull
-                            }}
-                        >
-                            <ScanLine size={moderateScale(20)} color={theme.colors.textSecondary} />
-                        </Pressable>
-                    </View>
-                </View>
 
                 {/* Coupons */}
-                <Text variant="label" style={{ marginBottom: 4, fontWeight: 'bold', marginTop: 10 }}>Tokens</Text>
+                <Text variant="label" style={{ marginBottom: 4, fontWeight: 'bold', marginTop: 10 }}>Coupons</Text>
                 <View>
-                    {coupons.map((coupon, i) => (
+                    {coupons?.map((coupon, i) => (
                         <CouponRow
                             key={coupon.coupon}
 
@@ -154,7 +157,7 @@ export default function CouponsHome() {
                 {sendError ? (
                     <Text variant="small" color="error" style={{ marginTop: 8 }}>{sendError}</Text>
                 ) : null}
-            </ScrollView>
+            </ScrollView>}
         </Screen>)
 }
 

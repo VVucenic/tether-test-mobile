@@ -111,7 +111,7 @@ export default function Unlock() {
     <Screen scroll>
       <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 24 }}>
         <Image
-          source={require('@/../assets/images/wdk-logo.png')}
+          source={require('@/../assets/images/simpletask-logo.png')}
           style={{ width: logoWidth, height: logoHeight, alignSelf: 'center', marginBottom: 20 }}
           resizeMode="contain"
         />

@@ -47,10 +47,10 @@ export interface Palette {
 }
 
 export const lightPalette: Palette = {
-  brand: '#FF4E00',
-  brandPressed: '#CC3E00',
-  brandTint: 'rgba(255,78,0,0.16)',
-  brandTintPressed: 'rgba(204,62,0,0.16)',
+  brand: '#80BF00',
+  brandPressed: '#93C01F',
+  brandTint: 'rgba(128, 191, 0, 0.16)',
+  brandTintPressed: 'rgba(147, 192, 31, 0.16)',
 
   textPrimary: '#171717',
   textSecondary: 'rgba(23,23,23,0.6)',
@@ -79,10 +79,10 @@ export const lightPalette: Palette = {
 };
 
 export const darkPalette: Palette = {
-  brand: '#FF5A0F',
-  brandPressed: '#E24E00',
-  brandTint: 'rgba(255,90,15,0.18)',
-  brandTintPressed: 'rgba(226,78,0,0.18)',
+  brand: '#80CF0F',
+  brandPressed: '#93D020',
+  brandTint: 'rgba(128, 207, 15, 0.18)',
+  brandTintPressed: 'rgba(147, 209, 32, ,0.18)',
 
   textPrimary: '#F5F5F5',
   textSecondary: 'rgba(245,245,245,0.6)',

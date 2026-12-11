@@ -73,6 +73,47 @@ export default function WalletHome() {
 
   return (
     <Screen noPadding edges={['top']}>
+      {/* Header: account selector + scan */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: theme.layout.screenPaddingH, marginTop: theme.layout.screenPaddingTop }}>
+        {/* For now limit user to only one account */}
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+        >
+          <View
+            style={{
+              width: moderateScale(32),
+              height: moderateScale(32),
+              borderRadius: moderateScale(16),
+              backgroundColor: theme.colors.brand,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text variant="label" color="white" style={{ fontWeight: '700', fontSize: moderateScale(13) }}>
+              {activeIndex + 1}
+            </Text>
+          </View>
+          <Text variant="body">{account.data?.name ?? 'Account 1'}</Text>
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          {/* Visibly disabled — explicit product feedback: not-yet-built
+                actions should read as clearly inactive, not indistinguishable
+                from live controls. */}
+          <Pressable
+            onPress={() => comingSoon('Scan')}
+            style={{
+              width: moderateScale(36),
+              height: moderateScale(36),
+              borderRadius: moderateScale(18),
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: 0.6, // increased from 0.4 — was reading as too faint/dull
+            }}
+          >
+            <ScanLine size={moderateScale(20)} color={theme.colors.textSecondary} />
+          </Pressable>
+        </View>
+      </View>
       <ScrollView
         contentContainerStyle={{
           padding: theme.layout.screenPaddingH,
@@ -81,47 +122,6 @@ export default function WalletHome() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header: account selector + scan */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          {/* For now limit user to only one account */}
-          <View
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
-          >
-            <View
-              style={{
-                width: moderateScale(32),
-                height: moderateScale(32),
-                borderRadius: moderateScale(16),
-                backgroundColor: theme.colors.brand,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text variant="label" color="white" style={{ fontWeight: '700', fontSize: moderateScale(13) }}>
-                {activeIndex + 1}
-              </Text>
-            </View>
-            <Text variant="body">{account.data?.name ?? 'Account 1'}</Text>
-          </View>
-          <View style={{ flexDirection: 'row' }}>
-            {/* Visibly disabled — explicit product feedback: not-yet-built
-                actions should read as clearly inactive, not indistinguishable
-                from live controls. */}
-            <Pressable
-              onPress={() => comingSoon('Scan')}
-              style={{
-                width: moderateScale(36),
-                height: moderateScale(36),
-                borderRadius: moderateScale(18),
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: 0.6, // increased from 0.4 — was reading as too faint/dull
-              }}
-            >
-              <ScanLine size={moderateScale(20)} color={theme.colors.textSecondary} />
-            </Pressable>
-          </View>
-        </View>
 
         {/* Total balance */}
         <View style={{ alignItems: 'center', paddingVertical: moderateScale(14) }}>
