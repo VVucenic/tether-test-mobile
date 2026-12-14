@@ -126,13 +126,6 @@ export default function CloudProvider() {
         disabled={busyProvider !== null}
         onPress={() => backupTo('gdrive')}
       />
-      <CloudOptionRow
-        icon={<Apple size={moderateScale(22)} color={theme.colors.brand} />}
-        title="iCloud"
-        subtitle="Back up to Apple iCloud"
-        disabled={busyProvider !== null}
-        onPress={() => backupTo('icloud')}
-      />
 
       {busyProvider && stage ? (
         <View

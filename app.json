@@ -8,7 +8,7 @@
     "scheme": "wdkstarterreactnative",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "io.tether.wdk.starter.reactnative",
+      "bundleIdentifier": "io.simpletask.wdk.exercise",
       "entitlements": {
         "com.apple.developer.icloud-services": [
           "CloudKit"
@@ -33,7 +33,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "io.tether.wdk.starter.reactnative",
+      "package": "io.simpletask.wdk.exercise",
       "statusBar": {
         "style": "light",
         "backgroundColor": "#000000"
