@@ -63,11 +63,15 @@ export default function Auth() {
     setBusy(true);
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      if (mode === 'create') {
+        await createUserWithEmailAndPassword(auth, email, password);
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
     } catch (e: any) {
-      if (e instanceof FirebaseError && e.code === 'auth/user-not-found') {
+      if (e instanceof FirebaseError && e.code === 'auth/email-already-in-use') {
         try {
-          await createUserWithEmailAndPassword(auth, email, password);
+          await signInWithEmailAndPassword(auth, email, password);
         } catch (e: any) {
           setError(e?.message ?? 'Could not create account');
           setBusy(false);

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "wdk-starter-react-native",
-    "slug": "wdk-starter-react-native",
+    "name": "simple-task-wdk-implementation",
+    "slug": "simple-task-wdk-implementation",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -88,7 +88,9 @@
       "expo-secure-store",
       [
         "@react-native-google-signin/google-signin",
-        { "iosUrlScheme": "com.googleusercontent.apps.518914426511-c46v1j9olhu5trra830bfo13cdj3ge4h" }
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.518914426511-c46v1j9olhu5trra830bfo13cdj3ge4h"
+        }
       ],
       [
         "expo-secure-store",
@@ -98,7 +100,15 @@
       ],
       [
         "expo-local-authentication",
-        { "faceIDPermission": "Allow $(PRODUCT_NAME) to use Face ID." }
+        {
+          "faceIDPermission": "Allow $(PRODUCT_NAME) to use Face ID."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to scan QR codes."
+        }
       ]
     ]
   }

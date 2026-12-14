@@ -1,11 +1,10 @@
 import axios from "axios";
 import UserCreatedData from "./model/requests/create-user-data";
-import { getAuth } from "firebase/auth";
 import { UserCoupon } from "./model/response/user-coupon";
+import { auth } from "@/state/firebase";
 
 export async function createUserData(data: UserCreatedData): Promise<void> {
     const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
-    const auth = getAuth();
     const user = auth.currentUser;
     if (!user) {
         throw new Error("User is not authenticated");
@@ -24,7 +23,6 @@ export async function createUserData(data: UserCreatedData): Promise<void> {
 
 export async function getUserCoupons(): Promise<UserCoupon[]> {
     const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
-    const auth = getAuth();
     const user = auth.currentUser;
     if (!user) {
         throw new Error("User is not authenticated");
@@ -45,7 +43,6 @@ export async function getUserCoupons(): Promise<UserCoupon[]> {
 
 export async function couponUsed(coupon: string): Promise<UserCoupon> {
     const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
-    const auth = getAuth();
     const user = auth.currentUser;
     if (!user) {
         throw new Error("User is not authenticated");

@@ -2,8 +2,6 @@ import React, { useCallback } from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import {
-  ChevronDown,
-  ScanLine,
   ArrowUpRight,
   ArrowDownLeft,
   RefreshCw,
@@ -16,6 +14,7 @@ import { networkDisplayName } from '@/wdk/chains';
 import { useAccounts } from '@/state/accounts';
 import { useToast } from '@/state/toast';
 import { usePendingRefresh, POLL_DELAYS_MS } from '@/state/pendingRefresh';
+import { DefaultHeader } from '@/components/DefaultHeader';
 
 /**
  * Home (Wallet) — matches the prototype's `home` screen exactly: account
@@ -67,53 +66,9 @@ export default function WalletHome() {
   if (account.isLoading || balances.isLoading) return <LoadingState message="Loading wallet" />;
   if (balances.isError) return <ErrorState message="Couldn't load balances." onRetry={() => balances.refetch()} />;
 
-  // Matches the prototype's actual behavior exactly: a bottom toast that
-  // auto-hides, not a native Alert dialog.
-  const comingSoon = (feature: string) => useToast.getState().show(`${feature} coming soon`);
-
   return (
     <Screen noPadding edges={['top']}>
-      {/* Header: account selector + scan */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: theme.layout.screenPaddingH, marginTop: theme.layout.screenPaddingTop }}>
-        {/* For now limit user to only one account */}
-        <View
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
-        >
-          <View
-            style={{
-              width: moderateScale(32),
-              height: moderateScale(32),
-              borderRadius: moderateScale(16),
-              backgroundColor: theme.colors.brand,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text variant="label" color="white" style={{ fontWeight: '700', fontSize: moderateScale(13) }}>
-              {activeIndex + 1}
-            </Text>
-          </View>
-          <Text variant="body">{account.data?.name ?? 'Account 1'}</Text>
-        </View>
-        <View style={{ flexDirection: 'row' }}>
-          {/* Visibly disabled — explicit product feedback: not-yet-built
-                actions should read as clearly inactive, not indistinguishable
-                from live controls. */}
-          <Pressable
-            onPress={() => comingSoon('Scan')}
-            style={{
-              width: moderateScale(36),
-              height: moderateScale(36),
-              borderRadius: moderateScale(18),
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: 0.6, // increased from 0.4 — was reading as too faint/dull
-            }}
-          >
-            <ScanLine size={moderateScale(20)} color={theme.colors.textSecondary} />
-          </Pressable>
-        </View>
-      </View>
+      <DefaultHeader />
       <ScrollView
         contentContainerStyle={{
           padding: theme.layout.screenPaddingH,

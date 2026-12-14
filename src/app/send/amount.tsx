@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { View, Pressable, TextInput } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import BigNumber from 'bignumber.js';
@@ -27,10 +27,10 @@ type AmountMode = 'crypto' | 'fiat';
  * all share the same EVM address format, so one validator covers all three.
  */
 export default function SendAmount() {
+  const { tokenId, value, receiver } = useLocalSearchParams<{ tokenId: string, target: string; chainId?: string; value?: string; receiver?: string }>();
   const router = useRouter();
   const theme = useTheme();
   const { moderateScale } = useResponsive();
-  const { tokenId } = useLocalSearchParams<{ tokenId: string }>();
 
   const asset = ASSETS.find((a) => a.getId() === tokenId);
   const balances = useWdkBalances();
@@ -38,7 +38,7 @@ export default function SendAmount() {
   const { prices } = usePrices(asset ? [asset.getSymbol()] : []);
   const price = asset ? prices[asset.getSymbol()] : null;
 
-  const [recipient, setRecipient] = useState('');
+  const [recipient, setRecipient] = useState(receiver ?? '');
   const [mode, setMode] = useState<AmountMode>('crypto');
   // The ONE source of truth, always in crypto units, at full precision.
   // Toggling modes NEVER writes to this — only typing does. This is the fix
@@ -53,7 +53,7 @@ export default function SendAmount() {
   // What's actually shown/edited in the big input right now — may be a
   // rounded DISPLAY of canonicalCrypto, but is never itself fed back into
   // canonicalCrypto except when the person is directly typing.
-  const [inputText, setInputText] = useState('');
+  const [inputText, setInputText] = useState(value ?? '');
 
   const addressCheck = useMemo(() => {
     if (!recipient.trim() || !asset) return null;
@@ -148,6 +148,11 @@ export default function SendAmount() {
       },
     });
   };
+  useEffect(() => {
+    if (value) {
+      onChangeAmount(value);
+    }
+  }, []);
 
   if (!asset) {
     return (
@@ -166,17 +171,6 @@ export default function SendAmount() {
       <Card style={{ marginBottom: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text variant="small" color="textSecondary">To</Text>
-          {/* Visibly disabled — consistent with every other "coming soon"
-              control in the app (Scan/Swap/Buy on Home). Was previously
-              full brand color/opacity, indistinguishable from a live
-              control. */}
-          <Pressable
-            onPress={() => {useToast.getState().show('Scan coming soon')}}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, zIndex: 100, opacity: 0.6 }}
-          >
-            <ScanLine size={moderateScale(14)} color={theme.colors.textSecondary} />
-            <Text variant="body" color="textSecondary" style={{ fontWeight: '500' }}>Scan</Text>
-          </Pressable>
         </View>
         <TextInput
           value={recipient}

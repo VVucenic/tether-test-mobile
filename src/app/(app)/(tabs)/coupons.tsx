@@ -1,17 +1,16 @@
-import { AssetIcon, LoadingState, Screen, Text } from "@/components";
+import { AssetIcon, DefaultHeader, LoadingState, Screen, Text } from "@/components";
 import { UserCoupon } from "@/data/api/model/response/user-coupon";
 import { couponUsed, getUserCoupons } from "@/data/api/user";
 import { useAccounts } from "@/state/accounts";
 import { useTheme } from "@/theme";
 import { useResponsive } from "@/theme/responsive";
-import { useWdkAccount } from "@/wdk/hooks/useWalletData";
 import { ASSETS, NETWORKS } from "@/wdk/networks";
 import { redeemCoupon } from "@/wdk/useSend";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "@tetherto/wdk-react-native-core";
 import { useFocusEffect } from "expo-router";
-import { ScanLine, TicketCheck, TicketX } from "lucide-react-native";
-import { useCallback, useEffect, useState } from "react";
+import { TicketCheck, TicketX } from "lucide-react-native";
+import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 
 export default function CouponsHome() {
@@ -19,8 +18,6 @@ export default function CouponsHome() {
     const UTILITY_TOKEN_ID = "utl-ethereum";
     const asset = ASSETS.find((a) => a.getId() === UTILITY_TOKEN_ID);
     const activeIndex = useAccounts((s) => s.activeIndex);
-    const { moderateScale } = useResponsive();
-    const account = useWdkAccount();
     const assetAccount = useAccount({ network: asset?.getNetwork() ?? 'ethereum', accountIndex: activeIndex });
     const [sendError, setSendError] = useState<string | null>(null);
 
@@ -79,48 +76,7 @@ export default function CouponsHome() {
 
     return (
         <Screen noPadding edges={['top']}>
-
-            {/* Header: account selector + scan */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: theme.layout.screenPaddingH, marginTop: theme.layout.screenPaddingTop }}>
-                {/* For now limit user to only one account */}
-                <View
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
-                >
-                    <View
-                        style={{
-                            width: moderateScale(32),
-                            height: moderateScale(32),
-                            borderRadius: moderateScale(16),
-                            backgroundColor: theme.colors.brand,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        }}
-                    >
-                        <Text variant="label" color="white" style={{ fontWeight: '700', fontSize: moderateScale(13) }}>
-                            {activeIndex + 1}
-                        </Text>
-                    </View>
-                    <Text variant="body">{account.data?.name ?? 'Account 1'}</Text>
-                </View>
-                <View style={{ flexDirection: 'row' }}>
-                    {/* Visibly disabled — explicit product feedback: not-yet-built
-                actions should read as clearly inactive, not indistinguishable
-                from live controls. */}
-                    <Pressable
-                        onPress={() => { }}
-                        style={{
-                            width: moderateScale(36),
-                            height: moderateScale(36),
-                            borderRadius: moderateScale(18),
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            opacity: 0.6, // increased from 0.4 — was reading as too faint/dull
-                        }}
-                    >
-                        <ScanLine size={moderateScale(20)} color={theme.colors.textSecondary} />
-                    </Pressable>
-                </View>
-            </View>
+            <DefaultHeader/>
             <View style={(isLoading || error || (!coupons || coupons.length <= 0)) ? { flex: 1, justifyContent: 'center', alignItems: 'center' } : {}}>
                 {isLoading && <LoadingState message="Loading coupons" />}
                 {error && <Text> Error: {error.message} </Text>}
