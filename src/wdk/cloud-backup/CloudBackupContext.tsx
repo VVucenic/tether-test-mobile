@@ -70,8 +70,10 @@ import {
 } from '@tetherto/wdk-backup-cloud';
 import type { CloudEncryptionKeyFile } from '@tetherto/wdk-backup-cloud';
 import { CloudKitAuthWebView } from './CloudKitAuthWebView';
+import { auth } from '@/state/firebase';
+import { uploadBackupData } from '@/data/api/user';
 
-export type CloudProvider = 'icloud' | 'gdrive';
+export type CloudProvider = 'icloud' | 'gdrive' | 'privateServer';
 
 // ─── Environment variables ────────────────────────────────────────────────────
 
@@ -226,6 +228,13 @@ export function CloudBackupProvider({ children }: { children: ReactNode }) {
         return { available: true, email: state.accountEmail };
       }
       return { available: false, email: null as string | null, reason: 'not_signed_in' };
+    } else if (provider === 'privateServer') {
+      const currentUser = auth.currentUser;
+      if (currentUser) {
+        return { available: true, email: currentUser.email };
+      } else {
+        return { available: false, email: null, reason: 'not_signed_in' };
+      }
     }
 
     try {
@@ -264,6 +273,12 @@ export function CloudBackupProvider({ children }: { children: ReactNode }) {
         authPromiseRef.current = { resolve };
         setWebViewVisible(true);
       });
+    } else if (provider === 'privateServer') {
+      const currentUser = auth.currentUser;
+      if (currentUser) {
+        return Promise.resolve(true);
+      }
+      return Promise.resolve(false);
     }
 
     // provider === 'gdrive'
@@ -405,6 +420,14 @@ export function CloudBackupProvider({ children }: { children: ReactNode }) {
     async (encryptedKey: string, walletId: string, provider: CloudProvider): Promise<CloudEncryptionKeyFile | null> => {
       setStatus('uploading');
       try {
+        if (provider === 'privateServer') {
+          await uploadBackupData({ encryptedSeed: encryptedKey })
+          const email = auth.currentUser?.email;
+          const result = { encryptionKey: '', savedAt: '', cloudEmail: email ?? '' };
+          setState((s) => ({ ...s, operationStatus: 'idle', backupMetadata: result, lastError: null }));
+          return result;
+
+        }
         const sdk = buildSdk(walletId, provider);
         const result = await sdk.uploadEncryptedKey(encryptedKey);
         setState((s) => ({ ...s, operationStatus: 'idle', backupMetadata: result, lastError: null }));
@@ -417,7 +440,7 @@ export function CloudBackupProvider({ children }: { children: ReactNode }) {
             provider === 'icloud'
               ? 'CloudKit session expired. Tap "Connect iCloud" to reconnect.'
               : 'Google Drive token expired or missing scope. ' +
-                'Tap "Sign in with Google" to get a fresh token with Drive access.'
+              'Tap "Sign in with Google" to get a fresh token with Drive access.'
           );
         } else {
           setError(e.message ?? 'Upload failed');
@@ -446,7 +469,7 @@ export function CloudBackupProvider({ children }: { children: ReactNode }) {
             provider === 'icloud'
               ? 'CloudKit session expired. Tap "Connect iCloud" to reconnect.'
               : 'Google Drive token expired or missing scope. ' +
-                'Tap "Sign in with Google" to get a fresh token with Drive access.'
+              'Tap "Sign in with Google" to get a fresh token with Drive access.'
           );
         } else {
           setError(e.message ?? 'Download failed');

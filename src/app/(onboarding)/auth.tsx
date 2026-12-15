@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import Checkbox from 'expo-checkbox';
 import { Screen, ScreenHeader, Text, TextField, Button } from '@/components';
 import { useWalletActions } from '@/wdk/hooks/useWalletActions';
 import { setAppPassword } from '@/wdk/passwordVault';
@@ -9,6 +10,9 @@ import { auth } from '@/state/firebase';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
 import { createUserData } from '@/data';
+import { encryptPayload } from '@/wdk/cloudBackupEncryption';
+import { useTheme } from '@/theme';
+import { useResponsive } from '@/theme/responsive';
 
 const MIN_PASSWORD_LENGTH = 8;
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -28,6 +32,8 @@ const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
  */
 export default function Auth() {
   const router = useRouter();
+  const theme = useTheme();
+  const { moderateScale } = useResponsive();
   const { mode = 'create', mnemonic = '' } = useLocalSearchParams<{ mode?: 'create' | 'import'; mnemonic?: string }>();
   const { importWallet, getAllAccountAddresses } = useWalletActions();
   const setSessionPassword = usePasswordSession((s) => s.setPassword);
@@ -134,7 +140,7 @@ export default function Auth() {
         value={confirm}
         onChangeText={setConfirm}
       />
-
+      
       {error ? <Text variant="small" color="error" style={{ marginTop: 8 }}>{error}</Text> : null}
 
       <View style={{ marginTop: 'auto' }}>

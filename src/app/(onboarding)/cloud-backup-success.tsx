@@ -10,6 +10,7 @@ import type { CloudProvider } from '@/wdk/cloud-backup/CloudBackupContext';
 const PROVIDER_LABEL: Record<CloudProvider, string> = {
   icloud: 'iCloud',
   gdrive: 'Google Drive',
+  'privateServer': 'Our server'
 };
 
 /**

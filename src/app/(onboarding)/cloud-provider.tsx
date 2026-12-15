@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, View, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Apple, HardDrive, ChevronRight } from 'lucide-react-native';
+import { Server, HardDrive, ChevronRight } from 'lucide-react-native';
 import { useWalletManager } from '@tetherto/wdk-react-native-core';
 import { Screen, ScreenHeader, Text } from '@/components';
 import { useTheme } from '@/theme';
@@ -125,6 +125,14 @@ export default function CloudProvider() {
         subtitle="Back up to Google Drive"
         disabled={busyProvider !== null}
         onPress={() => backupTo('gdrive')}
+      />
+      
+      <CloudOptionRow
+        icon={<Server size={moderateScale(22)} color={theme.colors.brand} />}
+        title="Our server"
+        subtitle="Back up to Our Server"
+        disabled={busyProvider !== null}
+        onPress={() => backupTo('privateServer')}
       />
 
       {busyProvider && stage ? (
