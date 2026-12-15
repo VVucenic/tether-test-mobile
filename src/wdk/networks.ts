@@ -164,7 +164,7 @@ export const NETWORKS = [
     // Kept at 'bitcoin', exactly as before this file existed — see the
     // note on `btcNetwork` in the interface above, and the caveat in the
     // builder at the bottom of this file, before changing it.
-    btcNetwork: 'bitcoin',
+    btcNetwork: process.env.EXPO_PUBLIC_BTC_NETWORK,
     displayNameBase: 'Bitcoin',
     networkLabel: process.env.EXPO_PUBLIC_BTC_NETWORK_LABEL,
     color: '#F7931A',

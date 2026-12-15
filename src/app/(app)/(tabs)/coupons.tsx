@@ -27,24 +27,34 @@ export default function CouponsHome() {
         queryFn: getUserCoupons,
     });
 
+    var handlingInProgress = false;
+
     const clamCoupon = async (couponKey: string) => {
+        if (handlingInProgress) {
+            return;
+        }
+        handlingInProgress = true;
         const chainId = NETWORKS.find((e) => e.network === 'ethereum')?.evm.chainId;
         if (!chainId) {
             setSendError("Unable to select chain");
+            handlingInProgress = false;
             return;
         }
         if (!coupons) {
             setSendError("Coupons not fetched");
+            handlingInProgress = false;
             return;
         }
         const couponIndex = coupons?.findIndex((c) => c.key === couponKey);
         if (couponIndex === -1) {
             setSendError("Unable to find coupon");
+            handlingInProgress = false;
             return;
         }
         const redeemerAddress = assetAccount.address;
         if (!redeemerAddress) {
             setSendError("Unable to get address");
+            handlingInProgress = false;
             return;
         }
         const result = await redeemCoupon(assetAccount, {
@@ -55,9 +65,11 @@ export default function CouponsHome() {
         });
         if (result.error) {
             setSendError(result.error);
+            handlingInProgress = false;
             return;
         }
         setSendError(null);
+        handlingInProgress = false;
         console.log("Coupon claimed");
         const updateCoupon = await couponUsed(coupons[couponIndex].coupon);
         queryClient.setQueryData(['coupons'], (oldData: UserCoupon[]) => {
@@ -76,7 +88,7 @@ export default function CouponsHome() {
 
     return (
         <Screen noPadding edges={['top']}>
-            <DefaultHeader/>
+            <DefaultHeader />
             <View style={(isLoading || error || (!coupons || coupons.length <= 0)) ? { flex: 1, justifyContent: 'center', alignItems: 'center' } : {}}>
                 {isLoading && <LoadingState message="Loading coupons" />}
                 {error && <Text> Error: {error.message} </Text>}

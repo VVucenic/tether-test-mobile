@@ -13,6 +13,7 @@ import { sendAsset, quoteSendFee } from '@/wdk/useSend';
 import { useWdkBalances } from '@/wdk/hooks/useWalletData';
 import { usePendingRefresh } from '@/state/pendingRefresh';
 import { networkDisplayName } from '@/wdk/chains';
+import * as LocalAuthentication from 'expo-local-authentication';
 
 /**
  * Formats a crypto amount WITHOUT unnecessary trailing zeros — "1.000000"
@@ -75,6 +76,17 @@ export default function SendReview() {
   const [isQuoting, setIsQuoting] = useState(true);
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [hasAuthHardware, setHasAuthHardware] = useState<boolean>(false);
+
+  useEffect(() => {
+    // 1. Check if the device has biometric hardware
+    LocalAuthentication.hasHardwareAsync().then(async (e) => {
+      // 2. Check if the user has fingerprints or FaceID enrolled
+      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+      setHasAuthHardware(e && isEnrolled);
+      console.log("Hardware state", { hardware: e, isEnrolled });
+    });
+  }, []);
 
   useEffect(() => {
     if (!asset || !recipient || !amount) return;
@@ -116,6 +128,20 @@ export default function SendReview() {
   const onConfirm = async () => {
     setSendError(null);
     setIsSending(true);
+
+    if (hasAuthHardware) {
+      const bioAuth = await LocalAuthentication.authenticateAsync({
+        promptMessage: 'Authenticate with Face ID / Fingerprint to execute transaction',
+        fallbackLabel: 'Use Passcode',
+        disableDeviceFallback: false,
+      });
+      if (!bioAuth.success) {
+        setSendError("Failed to authenticated");
+        setIsSending(false);
+        return;
+      }
+    }
+
     const result = await sendAsset(account, { assetId: asset.getId(), to: recipient, amount });
     setIsSending(false);
     if (result.error || !result.hash) {
