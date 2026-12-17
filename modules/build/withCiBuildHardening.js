@@ -36,6 +36,10 @@ const LINT_BLOCK = `    lint {
 const JVM_ARGS_KEY = 'org.gradle.jvmargs';
 const JVM_ARGS_VALUE = '-Xmx6g -XX:MaxMetaspaceSize=2g -XX:+HeapDumpOnOutOfMemoryError';
 
+//Depending on machine running code might need those field as maximal java version is 17
+// const JAVA_HOME_KEY = 'org.gradle.java.home';
+// const JAVA_HOME_VALUE = {PATH TO JAVA 17 HOME};
+
 const withDisableReleaseLint = (config) =>
   withAppBuildGradle(config, (modConfig) => {
     const gradle = modConfig.modResults.contents;
@@ -74,6 +78,13 @@ const withGradleHeap = (config) =>
         value: JVM_ARGS_VALUE,
       });
     }
+    
+    //Depending on machine running code might need those field as maximal java version is 17
+    // modConfig.modResults.push({
+    //   type: 'property',
+    //   key: JAVA_HOME_KEY,
+    //   value: JAVA_HOME_VALUE,
+    // });
 
     return modConfig;
   });
