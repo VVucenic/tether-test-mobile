@@ -29,7 +29,7 @@ export default function CouponsHome() {
 
     var handlingInProgress = false;
 
-    const clamCoupon = async (couponKey: string) => {
+    const claimCoupon = async (couponKey: string) => {
         if (handlingInProgress) {
             return;
         }
@@ -117,7 +117,7 @@ export default function CouponsHome() {
                             wasUsed={coupon.wasUsed}
                             couponKey={coupon.key}
                             isLast={coupons.length === i + 1}
-                            clamCoupon={clamCoupon}
+                            claimCoupon={claimCoupon}
                         />
                     ))}
                 </View>
@@ -138,7 +138,7 @@ function CouponRow({
     wasUsed,
     couponKey,
     isLast,
-    clamCoupon
+    claimCoupon
 }: {
     symbol: string,
     network: string,
@@ -147,7 +147,7 @@ function CouponRow({
     couponKey: string,
     wasUsed: boolean,
     isLast: boolean,
-    clamCoupon: (couponKey: string) => Promise<void>
+    claimCoupon: (couponKey: string) => Promise<void>
 }) {
 
     const theme = useTheme();
@@ -158,7 +158,7 @@ function CouponRow({
     const handleOnPress = async () => {
         if (isLoading || wasUsed) return;
         setIsLoading(true);
-        await clamCoupon(couponKey);
+        await claimCoupon(couponKey);
         setIsLoading(false);
     };
 
